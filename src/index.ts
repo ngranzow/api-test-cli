@@ -4,6 +4,7 @@ import { Command } from 'commander';
 import * as fs from 'fs';
 import * as path from 'path';
 import axios from 'axios';
+import chalk from 'chalk';
 
 interface Test {
     name: string;
@@ -29,15 +30,18 @@ program
   .description('Run the API test')
   .argument('<file>', 'Path to test file')
   .action(async (file) => {
-    console.log(`Running tests from: ${file}\n`);
+    console.log(chalk.blue(`Reading tests from: ${file}\n`));
     
     // Read the file
     const filePath = path.resolve(file);
     const fileContent = fs.readFileSync(filePath, 'utf-8');
     const config = JSON.parse(fileContent);
 
-    console.log(`Base URL: ${config.baseUrl}`);
-    console.log(`Running ${config.tests.length} tests...\n`);
+    console.log(chalk.cyan(`Base URL: ${config.baseUrl}`));
+    console.log(chalk.cyan(`Running ${config.tests.length} tests...\n`));
+
+    let passed = 0;
+    let failed = 0;
 
     // Run each test
     for (const test of config.tests) {
@@ -64,6 +68,12 @@ program
       
       console.log('');
     }
+
+    // Summary
+    console.log(chalk.bold('\n========== SUMMARY =========='));
+    console.log(`${chalk.green(`Passed: ${passed}`)}`);
+    console.log(`${chalk.red(`Failed: ${failed}`)}`);
+    console.log(chalk.cyan(`Total: ${passed + failed}`));
   });
 
 program.parse();
