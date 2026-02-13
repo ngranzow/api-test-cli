@@ -1,0 +1,17 @@
+{
+  "baseUrl": "https://jsonplaceholder.typicode.com",
+  "tests": [
+    {
+      "name": "Get a user",
+      "method": "GET",
+      "path": "/users/1",
+      "expectedStatus": 200
+    },
+    {
+      "name": "Get all posts",
+      "method": "GET",
+      "path": "/posts",
+      "expectedStatus": 200
+    }
+  ]
+}
