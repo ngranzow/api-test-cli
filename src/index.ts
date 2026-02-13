@@ -3,6 +3,19 @@
 import { Command } from 'commander';
 import * as fs from 'fs';
 import * as path from 'path';
+import axios from 'axios';
+
+interface Test {
+    name: string;
+    method: string;
+    path: string;
+    expectedStatus: number;
+}
+
+interface TestConfig {
+    baseUrl: string;
+    tests: Test[];
+}
 
 const program = new Command();
 
@@ -15,7 +28,7 @@ program
   .command('run')
   .description('Run the API test')
   .argument('<file>', 'Path to test file')
-  .action((file) => {
+  .action(async (file) => {
     console.log(`Running tests from: ${file}\n`);
     
     // Read the file
@@ -23,18 +36,34 @@ program
     const fileContent = fs.readFileSync(filePath, 'utf-8');
     const config = JSON.parse(fileContent);
 
-    // Debug: log the entire config
-    console.log('Loaded config:', JSON.stringify(config, null, 2));
-    console.log(' ');
-
     console.log(`Base URL: ${config.baseUrl}`);
-    console.log(`Number of tests: ${config.tests.length}\n`);
+    console.log(`Running ${config.tests.length} tests...\n`);
 
-    // List all tests
-    config.tests.forEach((test: any, index: number) => {
-      console.log(`${index + 1}. ${test.name}`);
-      console.log(`   ${test.method} ${config.baseUrl}${test.path}`);
-    });
+    // Run each test
+    for (const test of config.tests) {
+      const url = `${config.baseUrl}${test.path}`;
+      console.log(`Testing: ${test.name}`);
+      console.log(`${test.method} ${url}`);
+      
+      try {
+        const response = await axios({
+          method: test.method,
+          url: url
+        });
+        
+        const passed = response.status === test.expectedStatus;
+        
+        if (passed) {
+          console.log(`✅ PASS - Status: ${response.status}`);
+        } else {
+          console.log(`❌ FAIL - Expected: ${test.expectedStatus}, Got: ${response.status}`);
+        }
+      } catch (error: any) {
+        console.log(`❌ ERROR - ${error.message}`);
+      }
+      
+      console.log('');
+    }
   });
 
 program.parse();
